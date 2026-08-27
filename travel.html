@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA VOYAGE | Elite Private Travel & Yachts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #050b14; color: #e2e8f0; font-family: 'Inter', sans-serif; overflow-x: hidden; scroll-behavior: smooth; position: relative; }
+        #particle-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: #050b14; pointer-events: none; }
+        canvas { display: block; }
+        header { padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(192, 192, 192, 0.1); background: rgba(5, 11, 20, 0.9); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; letter-spacing: 4px; color: #c0c0c0; text-transform: uppercase; text-decoration: none; }
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .charter-btn, .back-btn { font-size: 11px; letter-spacing: 2px; padding: 8px 16px; border-radius: 20px; text-transform: uppercase; text-decoration: none; transition: 0.2s ease; cursor: pointer; }
+        .charter-btn { color: #050b14; background: #38bdf8; font-weight: 600; border: none; }
+        .charter-btn:hover { background: #fff; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+        .back-btn { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); background: transparent; }
+        .back-btn:hover { background: #38bdf8; color: #050b14; }
+
+        .weather-ticker { background: rgba(2, 6, 23, 0.95); border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 10px 0; overflow: hidden; white-space: nowrap; position: sticky; top: 73px; z-index: 99; backdrop-filter: blur(8px); }
+        .weather-track { display: inline-block; animation: tickerScroll 25s linear infinite; padding-left: 100%; }
+        .weather-item { display: inline-block; margin-right: 40px; font-size: 11px; font-family: 'Inter', sans-serif; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; }
+        .weather-item span { color: #38bdf8; font-weight: 600; margin-left: 5px; }
+        @keyframes tickerScroll { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+
+        .hero { text-align: center; padding: 70px 20px 40px 20px; background: linear-gradient(rgba(5, 11, 20, 0.7), rgba(5, 11, 20, 0.85)), url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat; border-bottom: 1px solid rgba(192, 192, 192, 0.15); }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 48px; margin-bottom: 15px; color: #ffffff; letter-spacing: 2px; }
+        .hero p { color: #cbd5e1; font-size: 15px; max-width: 600px; margin: 0 auto; font-weight: 300; line-height: 1.6; }
+
+        .route-section { max-width: 1250px; margin: 35px auto 0 auto; padding: 0 20px; }
+        .route-card { background: linear-gradient(135deg, rgba(10, 20, 35, 0.85), rgba(2, 6, 23, 0.95)); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 25px 35px; box-shadow: 0 10px 30px rgba(56, 189, 248, 0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+        .route-info span { color: #38bdf8; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; }
+        .route-info h2 { font-family: 'Playfair Display', serif; font-size: 24px; color: #fff; margin: 6px 0; }
+        .route-info p { color: #94a3b8; font-size: 13px; }
+        .route-steps { display: flex; gap: 15px; align-items: center; font-size: 12px; color: #cbd5e1; }
+        .route-node { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); padding: 8px 14px; border-radius: 20px; color: #38bdf8; font-weight: 500; }
+
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 20px 80px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .card { background: rgba(10, 20, 35, 0.6); border: 1px solid rgba(192, 192, 192, 0.15); border-radius: 14px; overflow: hidden; transition: border-color 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25); }
+        .card:hover { border-color: #38bdf8; box-shadow: 0 15px 35px rgba(56, 189, 248, 0.15); }
+        
+        .card-img { height: 260px; background-size: cover; background-position: center; transition: transform 0.4s ease; }
+        .card:hover .card-img { transform: scale(1.05); }
+        .img-wrapper { overflow: hidden; }
+
+        .card-content { padding: 25px; }
+        .card-content h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: #38bdf8; margin-bottom: 8px; }
+        .card-content p { color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+
+        .edition-badge { display: inline-block; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; padding: 4px 10px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px; margin-bottom: 12px; }
+
+        .btn { display: inline-block; padding: 10px 24px; background: transparent; color: #c0c0c0; border: 1px solid #c0c0c0; text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: all 0.2s ease; border-radius: 4px; width: 100%; text-align: center; }
+        .btn:hover { background: #38bdf8; color: #050b14; border-color: #38bdf8; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: 0.25s ease; }
+        .modal.active { opacity: 1; visibility: visible; }
+        .modal-content { background: #0a1423; border: 1px solid #38bdf8; border-radius: 14px; max-width: 550px; width: 90%; padding: 30px; position: relative; box-shadow: 0 20px 45px rgba(56, 189, 248, 0.2); max-height: 90vh; overflow-y: auto; }
+        .close-modal { position: absolute; top: 18px; right: 22px; background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
+        .close-modal:hover { color: #38bdf8; }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 24px; color: #38bdf8; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #94a3b8; margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 10px 15px; background: rgba(5, 11, 20, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); color: #fff; border-radius: 6px; font-size: 13px; }
+        .form-control:focus { border-color: #38bdf8; outline: none; }
+        
+        .addons-container { display: flex; flex-direction: column; gap: 8px; margin: 15px 0; background: rgba(5,11,20,0.6); padding: 12px; border-radius: 6px; border: 1px solid rgba(192,192,192,0.1); }
+        .addon-label { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cbd5e1; cursor: pointer; }
+        .addon-label input { accent-color: #38bdf8; width: 16px; height: 16px; }
+
+        footer { text-align: center; padding: 35px; color: #64748b; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 12px; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="particle-bg"><canvas id="constellation-canvas"></canvas></div>
+
+    <!-- Charter Modal with VIP Add-ons -->
+    <div id="charter-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-charter-btn">&times;</button>
+            <h2 class="modal-title">Request Private Charter & Add-ons</h2>
+            <form onsubmit="event.preventDefault(); alert('Charter Inquiry Logged with Custom VIP Add-ons! Captain will contact you.'); document.getElementById('charter-modal').classList.remove('active');">
+                <div class="form-group"><label>Principal Traveler Name</label><input type="text" class="form-control" placeholder="Enter your name" required></div>
+                <div class="form-group"><label>Select Experience</label>
+                    <select class="form-control">
+                        <option>Superyacht Mediterranean Charter</option>
+                        <option>Private Island Overwater Villa Getaway</option>
+                        <option>Bespoke Alpine Helicopter Expedition</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Departure Window</label><input type="date" class="form-control" required></div>
+                
+                <div class="form-group">
+                    <label>VIP Travel Customizer / Add-ons</label>
+                    <div class="addons-container">
+                        <label class="addon-label"><input type="checkbox"> Michelin Private Chef on Board</label>
+                        <label class="addon-label"><input type="checkbox"> Secured Armored Airport Transfer</label>
+                        <label class="addon-label"><input type="checkbox"> Deep Sea Diving & Water Toys Gear</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600; margin-top: 5px;">Dispatch Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal-btn">&times;</button>
+            <div id="modal-img" style="height: 200px; background-size: cover; background-position: center; border-radius: 8px; margin-bottom: 15px;"></div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p id="modal-desc" style="color: #cbd5e1; font-size: 13px; line-height: 1.5; margin-bottom: 20px;"></p>
+            <a href="#" class="btn" style="background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600;" onclick="alert('Itinerary requested successfully.');">Download Private Itinerary</a>
+        </div>
+    </div>
+
+    <header>
+        <a href="index.html" class="logo">AURA VOYAGE</a>
+        <div class="header-actions">
+            <button class="charter-btn" id="open-charter-btn">Charter Concierge</button>
+            <a href="index.html" class="back-btn">&larr; Hub</a>
+        </div>
+    </header>
+
+    <!-- Live Weather & Destination Widget Bar -->
+    <div class="weather-ticker">
+        <div class="weather-track">
+            <span class="weather-item">MONACO (YACHT PORT): <span>24&deg;C &bull; Sunny</span></span>
+            <span class="weather-item">BORA BORA: <span>29&deg;C &bull; Tropical Breeze</span></span>
+            <span class="weather-item">ZERMATT (ALPS): <span>-2&deg;C &bull; Crisp Snow</span></span>
+            <span class="weather-item">DUBAI VIP SUITE: <span>36&deg;C &bull; Clear</span></span>
+            <span class="weather-item">TOKYO HELIPAD: <span>18&deg;C &bull; Clear Skies</span></span>
+        </div>
+    </div>
+
+    <!-- Interactive Flight & Yacht Route Map Preview -->
+    <div class="route-section">
+        <div class="route-card">
+            <div class="route-info">
+                <span>Featured Expedition Route</span>
+                <h2>The Riviera & Island Master Circuit</h2>
+                <p>Real-time encrypted tracking for active charters across global marine and air corridors.</p>
+            </div>
+            <div class="route-steps">
+                <div class="route-node">Monaco Port</div>
+                <span>&rarr;</span>
+                <div class="route-node">St. Tropez</div>
+                <span>&rarr;</span>
+                <div class="route-node">Sardinia Cove</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero" style="margin-top: 35px;">
+        <h1>Luxury Tourism & Yacht Charters</h1>
+        <p>Curated private superyachts, secluded island sanctuaries, and bespoke global travel itineraries for discerning voyagers.</p>
+    </div>
+
+    <div class="container">
+        <!-- Item 1 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Mediterranean Fleet</span>
+                <h3>Monaco 72m Superyacht Charter</h3>
+                <p>Equipped with helipad, onboard spa, professional crew of 16, and private tender boats for coastal excursions.</p>
+                <a href="#" class="btn view-details">Explore Charter</a>
+            </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Private Sanctuary</span>
+                <h3>Bora Bora Overwater Lagoon Villa</h3>
+                <p>Secluded glass-floor overwater bungalow featuring private infinity plunge pool and dedicated butler service.</p>
+                <a href="#" class="btn view-details">Explore Resort</a>
+            </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1502784444187-359ac186c5bb?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Alpine Hideaway</span>
+                <h3>Swiss Alps Private Chalet & Heli-Ski</h3>
+                <p>An elite mountain sanctuary in Zermatt with private helicopter landing pad, fireplace lounge, and Michelin chef.</p>
+                <a href="#" class="btn view-details">Explore Chalet</a>
+            </div>
+        </div>
+
+        <!-- New Item 4 (Added) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Tropical Retreat</span>
+                <h3>Bali Ubud Jungle Infinity Sanctuary</h3>
+                <p>A secluded cliffside eco-luxury villa overlooking deep rainforest ravines, complete with private yoga pavilion and holistic spa.</p>
+                <a href="#" class="btn view-details">Explore Sanctuary</a>
+            </div>
+        </div>
+
+        <!-- New Item 5 (Added) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Urban Royal Suite</span>
+                <h3>Dubai Palm Jumeirah Sky Penthouse</h3>
+                <p>An ultra-luxurious 360-degree glass penthouse featuring private rooftop pool, skyline views, and chauffeur-driven Rolls-Royce.</p>
+                <a href="#" class="btn view-details">Explore Penthouse</a>
+            </div>
+        </div>
+
+        <!-- New Item 6 (Added) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Safari Expedition</span>
+                <h3>Serengeti Private Luxury Tented Camp</h3>
+                <p>An elite wilderness safari experience with bespoke game drives, expert naturalists, and luxury stargazing suites under canvas.</p>
+                <a href="#" class="btn view-details">Explore Expedition</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 AURA Voyage Inc. All Rights Reserved.</footer>
+
+    <script>
+        const charterModal = document.getElementById('charter-modal');
+        document.getElementById('open-charter-btn').addEventListener('click', () => charterModal.classList.add('active'));
+        document.getElementById('close-charter-btn').addEventListener('click', () => charterModal.classList.remove('active'));
+
+        const previewModal = document.getElementById('preview-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalImg = document.getElementById('modal-img');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+
+        document.querySelectorAll('.view-details').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const card = btn.closest('.card');
+                modalImg.style.backgroundImage = `url('${card.getAttribute('data-img')}')`;
+                modalTitle.innerText = card.querySelector('h3').innerText;
+                modalDesc.innerText = card.querySelector('p').innerText + " Includes VIP airport transfers and customized 24/7 travel concierge support.";
+                previewModal.classList.add('active');
+            });
+        });
+
+        closeModalBtn.addEventListener('click', () => { previewModal.classList.remove('active'); });
+        previewModal.addEventListener('click', (e) => { if (e.target === previewModal) previewModal.classList.remove('active'); });
+        charterModal.addEventListener('click', (e) => { if (e.target === charterModal) charterModal.classList.remove('active'); });
+
+        const canvas = document.getElementById('constellation-canvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const mouse = { x: null, y: null, radius: 140 };
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        const particles = Array.from({ length: 45 }, () => new Particle());
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x, dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 110) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 * (1 - dist / 110)})`;
+                        ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+                if (mouse.x !== null && mouse.y !== null) {
+                    const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+                    const mDistance = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mDistance < mouse.radius) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.4 * (1 - mDistance / mouse.radius)})`;
+                        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

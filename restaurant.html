@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Fine Dining & Bar Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #050b14;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+        header {
+            padding: 30px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(192, 192, 192, 0.2);
+            background: rgba(5, 11, 20, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            letter-spacing: 3px;
+            color: #c0c0c0;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+        .back-btn {
+            color: #c0c0c0;
+            border: 1px solid #c0c0c0;
+            padding: 8px 20px;
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background: #38bdf8;
+            color: #050b14;
+            border-color: #38bdf8;
+        }
+        .rest-hero {
+            height: 75vh;
+            background: linear-gradient(rgba(5,11,20,0.6), rgba(5,11,20,0.9)), url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .rest-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 52px;
+            color: #ffffff;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        .rest-hero p {
+            color: #94a3b8;
+            font-size: 18px;
+            max-width: 600px;
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+        .cta-btn {
+            padding: 14px 32px;
+            background: #38bdf8;
+            color: #050b14;
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 12px;
+            border-radius: 4px;
+            transition: 0.3s;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+        .cta-btn:hover {
+            background: #ffffff;
+        }
+        .section {
+            max-width: 1200px;
+            margin: 80px auto;
+            padding: 0 20px;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            color: #38bdf8;
+            text-align: center;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+        }
+        .menu-grid, .chef-container, .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        .menu-item {
+            background: rgba(10, 20, 35, 0.8);
+            border: 1px solid rgba(192, 192, 192, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .menu-item:hover {
+            border-color: #38bdf8;
+            transform: translateY(-5px);
+        }
+        .menu-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+        .menu-content {
+            padding: 25px;
+        }
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .menu-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: #38bdf8;
+        }
+        .price {
+            color: #fff;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        .menu-content p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        /* Chef Section Styles */
+        .chef-section {
+            background: rgba(10, 20, 35, 0.5);
+            border: 1px solid rgba(192, 192, 192, 0.2);
+            border-radius: 12px;
+            padding: 50px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            align-items: center;
+        }
+        .chef-img {
+            height: 350px;
+            background: url('https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=800&q=80') center/cover no-repeat;
+            border-radius: 8px;
+            border: 1px solid #38bdf8;
+        }
+        .chef-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: #38bdf8;
+            margin-bottom: 15px;
+        }
+        .chef-info p {
+            color: #94a3b8;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+        /* Reviews Styles */
+        .review-card {
+            background: rgba(10, 20, 35, 0.8);
+            border: 1px solid rgba(192, 192, 192, 0.2);
+            padding: 30px;
+            border-radius: 8px;
+        }
+        .review-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        .review-card h4 {
+            color: #38bdf8;
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(10, 20, 35, 0.9);
+            border: 1px solid rgba(192, 192, 192, 0.3);
+            padding: 40px;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            color: #fff;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+        }
+        .form-group input:focus {
+            border-color: #38bdf8;
+            outline: none;
+        }
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">Aura / Restaurant</a>
+        <a href="index.html" class="back-btn">&#8592; Back to Showcase</a>
+    </header>
+
+    <div class="rest-hero">
+        <h1>Culinary Masterpieces</h1>
+        <p>An exquisite fine dining experience crafted by Michelin-starred culinary artists.</p>
+        <a href="#reservation" class="cta-btn">Reserve a Table</a>
+    </div>
+
+    <!-- Signature Menu Section -->
+    <div class="section">
+        <h2 class="section-title">Signature Tasting Menu</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="menu-content">
+                    <div class="menu-header">
+                        <h3>Truffle Seared Scallops</h3>
+                        <span class="price">$48</span>
+                    </div>
+                    <p>Hand-dived sea scallops served with black winter truffle foam and parsnip silk.</p>
+                </div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="menu-content">
+                    <div class="menu-header">
+                        <h3>Wagyu Beef Tenderloin</h3>
+                        <span class="price">$85</span>
+                    </div>
+                    <p>A5 Miyazaki Wagyu, glazed bone marrow reduction, and charred wild mushrooms.</p>
+                </div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-img" style="background-image: url('https://images.unsplash.com/photo-1579372786545-d24232daf58c?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="menu-content">
+                    <div class="menu-header">
+                        <h3>Golden Sphere Dessert</h3>
+                        <span class="price">$32</span>
+                    </div>
+                    <p>Valrhona dark chocolate dome, edible 24K gold leaf, and Madagascar vanilla bean infusion.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Chef Section -->
+    <div class="section">
+        <h2 class="section-title">Meet Our Executive Chef</h2>
+        <div class="chef-section">
+            <div class="chef-img"></div>
+            <div class="chef-info">
+                <h3>Chef Laurent Dupont</h3>
+                <p>With over two decades of culinary mastery across prestigious three-star Michelin establishments in Paris and Tokyo, Chef Dupont brings an uncompromising dedication to rare ingredients, rich textures, and avant-garde presentation.</p>
+                <p style="color: #38bdf8; font-style: italic;">"Cooking is not merely about feeding the body; it is an intimate conversation with the senses."</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wine Cellar & Bar -->
+    <div class="section">
+        <h2 class="section-title">Sommelier's Wine Cellar</h2>
+        <div class="menu-grid">
+            <div class="menu-item">
+                <div class="menu-content">
+                    <div class="menu-header">
+                        <h3>Château Margaux 2015</h3>
+                        <span class="price">$1,250</span>
+                    </div>
+                    <p>Grand Cru Classé, Bordeaux. Rich notes of black currant, violet, and refined cedar finish.</p>
+                </div>
+            </div>
+            <div class="menu-item">
+                <div class="menu-content">
+                    <div class="menu-header">
+                        <h3>Dom Pérignon Vintage Rosé</h3>
+                        <span class="price">$680</span>
+                    </div>
+                    <p>Champagne, France. Vibrant aromas of wild strawberries, ripe apricot, and smoky undertones.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testimonials / Reviews -->
+    <div class="section">
+        <h2 class="section-title">Guest Chronicles</h2>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <p>"An absolute masterpiece of a dining experience. The Wagyu beef melted instantly, and the ambiance is second to none."</p>
+                <h4>— Jonathan Sterling, Michelin Guide Critic</h4>
+            </div>
+            <div class="review-card">
+                <p>"The attention to detail in every single course is extraordinary. Aura Dining sets a brand new benchmark for luxury."</p>
+                <h4>— Sophia Laurent, Global Lifestyle Editor</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reservation Section -->
+    <div class="section" id="reservation">
+        <h2 class="section-title">Table Reservation</h2>
+        <div class="form-container">
+            <form>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Guests</label>
+                    <select>
+                        <option>2 Persons (Intimate Table)</option>
+                        <option>4 Persons (Standard Booth)</option>
+                        <option>6+ Persons (VIP Private Room)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Reservation Date & Time</label>
+                    <input type="datetime-local" required>
+                </div>
+                <button type="submit" class="cta-btn" style="width: 100%; text-align: center;">Confirm Table</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Aura Fine Dining. All Rights Reserved.
+    </footer>
+
+</body>
+</html>

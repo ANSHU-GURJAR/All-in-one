@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA COUTURE | Elite Fashion Vault & AR Fitting</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #050b14; color: #e2e8f0; font-family: 'Inter', sans-serif; overflow-x: hidden; scroll-behavior: smooth; position: relative; }
+        #particle-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: #050b14; pointer-events: none; }
+        canvas { display: block; }
+        header { padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(192, 192, 192, 0.1); background: rgba(5, 11, 20, 0.9); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; letter-spacing: 4px; color: #c0c0c0; text-transform: uppercase; text-decoration: none; }
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .atelier-btn, .ar-btn, .back-btn { font-size: 11px; letter-spacing: 2px; padding: 8px 16px; border-radius: 20px; text-transform: uppercase; text-decoration: none; transition: 0.2s ease; cursor: pointer; }
+        .atelier-btn { color: #050b14; background: #38bdf8; font-weight: 600; border: none; }
+        .atelier-btn:hover { background: #fff; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+        .ar-btn { color: #38bdf8; border: 1px solid #38bdf8; background: rgba(56,189,248,0.1); font-weight: 600; }
+        .ar-btn:hover { background: #38bdf8; color: #050b14; }
+        .back-btn { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); background: transparent; }
+        .back-btn:hover { background: #38bdf8; color: #050b14; }
+
+        .runway-strip { background: linear-gradient(90deg, rgba(10,20,35,0.95), rgba(5,11,20,0.95)); border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 12px 20px; text-align: center; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; }
+        .runway-strip span { color: #38bdf8; font-weight: 600; margin: 0 10px; }
+
+        .hero { text-align: center; padding: 70px 20px 40px 20px; background: linear-gradient(rgba(5, 11, 20, 0.7), rgba(5, 11, 20, 0.85)), url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat; border-bottom: 1px solid rgba(192, 192, 192, 0.15); }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 48px; margin-bottom: 15px; color: #ffffff; letter-spacing: 2px; }
+        .hero p { color: #cbd5e1; font-size: 15px; max-width: 600px; margin: 0 auto; font-weight: 300; line-height: 1.6; }
+
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 20px 80px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .card { background: rgba(10, 20, 35, 0.6); border: 1px solid rgba(192, 192, 192, 0.15); border-radius: 14px; overflow: hidden; transition: border-color 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25); }
+        .card:hover { border-color: #38bdf8; box-shadow: 0 15px 35px rgba(56, 189, 248, 0.15); }
+        
+        .zoom-view-container { position: relative; height: 260px; overflow: hidden; cursor: crosshair; }
+        .card-img { width: 100%; height: 100%; background-size: cover; background-position: center; transition: transform 0.3s ease; }
+        .zoom-lens { position: absolute; border: 2px solid #38bdf8; border-radius: 50%; width: 110px; height: 110px; display: none; pointer-events: none; box-shadow: 0 0 15px rgba(56,189,248,0.5); background-repeat: no-repeat; z-index: 10; }
+
+        .card-content { padding: 25px; }
+        .card-content h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: #38bdf8; margin-bottom: 10px; }
+        .card-content p { color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 15px; }
+
+        .size-selector { display: flex; gap: 8px; margin-bottom: 20px; }
+        .size-btn { background: rgba(5, 11, 20, 0.8); border: 1px solid rgba(192, 192, 192, 0.2); color: #94a3b8; padding: 5px 12px; font-size: 11px; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .size-btn:hover, .size-btn.selected { background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600; }
+
+        .btn { display: inline-block; padding: 10px 24px; background: transparent; color: #c0c0c0; border: 1px solid #c0c0c0; text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: all 0.2s ease; border-radius: 4px; }
+        .btn:hover { background: #38bdf8; color: #050b14; border-color: #38bdf8; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: 0.25s ease; }
+        .modal.active { opacity: 1; visibility: visible; }
+        .modal-content { background: #0a1423; border: 1px solid #38bdf8; border-radius: 14px; max-width: 550px; width: 90%; padding: 30px; position: relative; box-shadow: 0 20px 45px rgba(56, 189, 248, 0.2); }
+        .close-modal { position: absolute; top: 18px; right: 22px; background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
+        .close-modal:hover { color: #38bdf8; }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 24px; color: #38bdf8; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #94a3b8; margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 10px 15px; background: rgba(5, 11, 20, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); color: #fff; border-radius: 6px; font-size: 13px; }
+        .form-control:focus { border-color: #38bdf8; outline: none; }
+
+        footer { text-align: center; padding: 35px; color: #64748b; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 12px; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="particle-bg"><canvas id="constellation-canvas"></canvas></div>
+
+    <!-- AR Fitting Room Simulation Modal -->
+    <div id="ar-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-ar-btn">&times;</button>
+            <h2 class="modal-title">AR Digital Avatar Fit Simulation</h2>
+            <form onsubmit="event.preventDefault(); alert('AR Avatar Generated Successfully! Perfect Fit Confidence: 98.4%.'); document.getElementById('ar-modal').classList.remove('active');">
+                <div class="form-group"><label>Height (cm)</label><input type="number" class="form-control" placeholder="e.g., 178" required></div>
+                <div class="form-group"><label>Chest / Bust (inches)</label><input type="number" class="form-control" placeholder="e.g., 38" required></div>
+                <div class="form-group"><label>Waist (inches)</label><input type="number" class="form-control" placeholder="e.g., 32" required></div>
+                <button type="submit" class="btn" style="width: 100%; background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600; margin-top: 10px;">Simulate Digital Fit</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="appointment-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-appointment-btn">&times;</button>
+            <h2 class="modal-title">Book Private Atelier Session</h2>
+            <form onsubmit="event.preventDefault(); alert('Appointment Request Received! Our Senior Stylist will contact you securely.'); document.getElementById('appointment-modal').classList.remove('active');">
+                <div class="form-group"><label>Full Name</label><input type="text" class="form-control" placeholder="Enter your name" required></div>
+                <div class="form-group"><label>Preferred Global Atelier</label>
+                    <select class="form-control">
+                        <option>Paris Flagship Atelier</option>
+                        <option>Milan Haute Couture Salon</option>
+                        <option>New York Fifth Avenue Suite</option>
+                        <option>Dubai Private VIP Lounge</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Preferred Date</label><input type="date" class="form-control" required></div>
+                <button type="submit" class="btn" style="width: 100%; background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600; margin-top: 10px;">Confirm Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal-btn">&times;</button>
+            <div id="modal-img" style="height: 200px; background-size: cover; background-position: center; border-radius: 8px; margin-bottom: 15px;"></div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p id="modal-desc" style="color: #cbd5e1; font-size: 13px; line-height: 1.5; margin-bottom: 20px;"></p>
+            <a href="#" class="btn" style="width: 100%; text-align: center; background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600;" onclick="alert('Selection saved for your private consultation!');">Reserve Selection</a>
+        </div>
+    </div>
+
+    <header>
+        <a href="index.html" class="logo">AURA COUTURE</a>
+        <div class="header-actions">
+            <button class="ar-btn" id="open-ar-btn">AR Fitting Room</button>
+            <button class="atelier-btn" id="open-appointment-btn">Book Atelier</button>
+            <a href="index.html" class="back-btn">&larr; Hub</a>
+        </div>
+    </header>
+
+    <div class="runway-strip">
+        FEATURED LOOKBOOK: <span>360&deg; TEXTURE ZOOM</span> &bull; <span>LIVE AR FITTING ACTIVE</span> &bull; <span>6 EXCLUSIVE VAULT PIECES</span>
+    </div>
+
+    <div class="hero">
+        <h1>Runway & Haute Couture</h1>
+        <p>Explore exclusive seasonal collections, check texture details with our zoom lens, or simulate your fit via AR.</p>
+    </div>
+
+    <div class="container">
+        <!-- Item 1 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80">
+            <div class="zoom-view-container" onmousemove="zoomTexture(event, this)" onmouseleave="resetZoom(this)">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="zoom-lens"></div>
+            </div>
+            <div class="card-content">
+                <h3>Milan Velvet Evening Gown</h3>
+                <p>Hand-embroidered silk velvet gown featuring gold thread filigree, designed for red-carpet distinction.</p>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">XS</button>
+                    <button class="size-btn" onclick="selectSize(this)">S</button>
+                    <button class="size-btn" onclick="selectSize(this)">M</button>
+                    <button class="size-btn" onclick="selectSize(this)">Bespoke</button>
+                </div>
+                <a href="#" class="btn view-details">View Details</a>
+            </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80">
+            <div class="zoom-view-container" onmousemove="zoomTexture(event, this)" onmouseleave="resetZoom(this)">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="zoom-lens"></div>
+            </div>
+            <div class="card-content">
+                <h3>Parisian Royal Tailored Suit</h3>
+                <p>Bespoke double-breasted wool-cashmere blend suit tailored precisely in our Parisian private workshop.</p>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">38R</button>
+                    <button class="size-btn" onclick="selectSize(this)">40R</button>
+                    <button class="size-btn" onclick="selectSize(this)">42L</button>
+                    <button class="size-btn" onclick="selectSize(this)">Bespoke</button>
+                </div>
+                <a href="#" class="btn view-details">View Details</a>
+            </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80">
+            <div class="zoom-view-container" onmousemove="zoomTexture(event, this)" onmouseleave="resetZoom(this)">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="zoom-lens"></div>
+            </div>
+            <div class="card-content">
+                <h3>Avant-Garde Runway Silk</h3>
+                <p>Limited-edition fluid silk drapery showcasing modern architectural symmetry and minimalist elegance.</p>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">XS</button>
+                    <button class="size-btn" onclick="selectSize(this)">S</button>
+                    <button class="size-btn" onclick="selectSize(this)">M</button>
+                    <button class="size-btn" onclick="selectSize(this)">Bespoke</button>
+                </div>
+                <a href="#" class="btn view-details">View Details</a>
+            </div>
+        </div>
+
+        <!-- New Item 4 (Added) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1495385794356-15371f349c31?auto=format&fit=crop&w=800&q=80">
+            <div class="zoom-view-container" onmousemove="zoomTexture(event, this)" onmouseleave="resetZoom(this)">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1495385794356-15371f349c31?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="zoom-lens"></div>
+            </div>
+            <div class="card-content">
+                <h3>Monaco Royal Evening Trench</h3>
+                <p>A sophisticated lightweight cashmere trench coat crafted for high-society evening galas and private soirées.</p>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">S</button>
+                    <button class="size-btn" onclick="selectSize(this)">M</button>
+                    <button class="size-btn" onclick="selectSize(this)">L</button>
+                    <button class="size-btn" onclick="selectSize(this)">Bespoke</button>
+                </div>
+                <a href="#" class="btn view-details">View Details</a>
+            </div>
+        </div>
+
+        <!-- New Item 5 (Added) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1550639525-c97d455acf70?auto=format&fit=crop&w=800&q=80">
+            <div class="zoom-view-container" onmousemove="zoomTexture(event, this)" onmouseleave="resetZoom(this)">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1550639525-c97d455acf70?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="zoom-lens"></div>
+            </div>
+            <div class="card-content">
+                <h3>Tokyo Neon Noir Jacket</h3>
+                <p>An experimental statement piece combining metallic thread weaving with structured midnight black lambskin.</p>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">XS</button>
+                    <button class="size-btn" onclick="selectSize(this)">S</button>
+                    <button class="size-btn" onclick="selectSize(this)">M</button>
+                    <button class="size-btn" onclick="selectSize(this)">Bespoke</button>
+                </div>
+                <a href="#" class="btn view-details">View Details</a>
+            </div>
+        </div>
+
+        <!-- New Item 6 (Added) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80">
+            <div class="zoom-view-container" onmousemove="zoomTexture(event, this)" onmouseleave="resetZoom(this)">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80');"></div>
+                <div class="zoom-lens"></div>
+            </div>
+            <div class="card-content">
+                <h3>Geneva Diamond-Accented Cape</h3>
+                <p>An exquisite hand-woven wool cape embedded with discrete Swarovski crystal embellishments along the collar.</p>
+                <div class="size-selector">
+                    <button class="size-btn" onclick="selectSize(this)">One Size</button>
+                    <button class="size-btn" onclick="selectSize(this)">Custom</button>
+                </div>
+                <a href="#" class="btn view-details">View Details</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 AURA Couture Inc. All Rights Reserved.</footer>
+
+    <script>
+        // Zoom Viewer Logic
+        function zoomTexture(e, container) {
+            const lens = container.querySelector('.zoom-lens');
+            const img = container.querySelector('.card-img');
+            const bgUrl = img.style.backgroundImage;
+
+            lens.style.display = 'block';
+            lens.style.backgroundImage = bgUrl;
+            
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const lensWidth = lens.offsetWidth;
+            const lensHeight = lens.offsetHeight;
+
+            let posX = x - lensWidth / 2;
+            let posY = y - lensHeight / 2;
+
+            if (posX < 0) posX = 0;
+            if (posX > rect.width - lensWidth) posX = rect.width - lensWidth;
+            if (posY < 0) posY = 0;
+            if (posY > rect.height - lensHeight) posY = rect.height - lensHeight;
+
+            lens.style.left = posX + 'px';
+            lens.style.top = posY + 'px';
+
+            const fx = (x / rect.width) * 100;
+            const fy = (y / rect.height) * 100;
+            lens.style.backgroundPosition = `${fx}% ${fy}%`;
+            lens.style.backgroundSize = `${rect.width * 2.5}px ${rect.height * 2.5}px`;
+        }
+
+        function resetZoom(container) {
+            const lens = container.querySelector('.zoom-lens');
+            lens.style.display = 'none';
+        }
+
+        function selectSize(btn) {
+            const group = btn.parentElement;
+            group.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        // Modals Logic
+        const arModal = document.getElementById('ar-modal');
+        document.getElementById('open-ar-btn').addEventListener('click', () => arModal.classList.add('active'));
+        document.getElementById('close-ar-btn').addEventListener('click', () => arModal.classList.remove('active'));
+
+        const appointmentModal = document.getElementById('appointment-modal');
+        document.getElementById('open-appointment-btn').addEventListener('click', () => appointmentModal.classList.add('active'));
+        document.getElementById('close-appointment-btn').addEventListener('click', () => appointmentModal.classList.remove('active'));
+
+        const canvas = document.getElementById('constellation-canvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const mouse = { x: null, y: null, radius: 140 };
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        const particles = Array.from({ length: 45 }, () => new Particle());
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x, dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 110) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 * (1 - dist / 110)})`;
+                        ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+                if (mouse.x !== null && mouse.y !== null) {
+                    const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+                    const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mDist < mouse.radius) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.4 * (1 - mDist / mouse.radius)})`;
+                        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        const previewModal = document.getElementById('preview-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalImg = document.getElementById('modal-img');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+
+        document.querySelectorAll('.view-details').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const card = btn.closest('.card');
+                modalImg.style.backgroundImage = `url('${card.getAttribute('data-img')}')`;
+                modalTitle.innerText = card.querySelector('h3').innerText;
+                modalDesc.innerText = card.querySelector('p').innerText + " Available for private VIP tailoring and international runway delivery upon request.";
+                previewModal.classList.add('active');
+            });
+        });
+
+        closeModalBtn.addEventListener('click', () => { previewModal.classList.remove('active'); });
+        previewModal.addEventListener('click', (e) => { if (e.target === previewModal) previewModal.classList.remove('active'); });
+        appointmentModal.addEventListener('click', (e) => { if (e.target === appointmentModal) appointmentModal.classList.remove('active'); });
+        arModal.addEventListener('click', (e) => { if (e.target === arModal) arModal.classList.remove('active'); });
+    </script>
+</body>
+</html>

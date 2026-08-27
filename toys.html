@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA PRESTIGE PLAY | Artisanal Collectibles Vault</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #050b14; color: #e2e8f0; font-family: 'Inter', sans-serif; overflow-x: hidden; scroll-behavior: smooth; position: relative; }
+        #particle-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: #050b14; pointer-events: none; }
+        canvas { display: block; }
+        header { padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(192, 192, 192, 0.1); background: rgba(5, 11, 20, 0.9); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; letter-spacing: 4px; color: #c0c0c0; text-transform: uppercase; text-decoration: none; }
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .cert-btn, .back-btn { font-size: 11px; letter-spacing: 2px; padding: 8px 16px; border-radius: 20px; text-transform: uppercase; text-decoration: none; transition: 0.2s ease; cursor: pointer; }
+        .cert-btn { color: #050b14; background: #38bdf8; font-weight: 600; border: none; }
+        .cert-btn:hover { background: #fff; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+        .back-btn { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); background: transparent; }
+        .back-btn:hover { background: #38bdf8; color: #050b14; }
+
+        .runway-strip { background: linear-gradient(90deg, rgba(10,20,35,0.95), rgba(5,11,20,0.95)); border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 12px 20px; text-align: center; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #94a3b8; }
+        .runway-strip span { color: #38bdf8; font-weight: 600; margin: 0 10px; }
+
+        .hero { text-align: center; padding: 70px 20px 40px 20px; background: linear-gradient(rgba(5, 11, 20, 0.7), rgba(5, 11, 20, 0.85)), url('https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat; border-bottom: 1px solid rgba(192, 192, 192, 0.15); }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 48px; margin-bottom: 15px; color: #ffffff; letter-spacing: 2px; }
+        .hero p { color: #cbd5e1; font-size: 15px; max-width: 600px; margin: 0 auto; font-weight: 300; line-height: 1.6; }
+
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 20px 80px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
+        .card { background: rgba(10, 20, 35, 0.6); border: 1px solid rgba(192, 192, 192, 0.15); border-radius: 14px; overflow: hidden; transition: border-color 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25); }
+        .card:hover { border-color: #38bdf8; box-shadow: 0 15px 35px rgba(56, 189, 248, 0.15); }
+        
+        .card-img { height: 260px; background-size: cover; background-position: center; transition: transform 0.4s ease; }
+        .card:hover .card-img { transform: scale(1.05); }
+        .img-wrapper { overflow: hidden; }
+
+        .card-content { padding: 25px; }
+        .card-content h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: #38bdf8; margin-bottom: 8px; }
+        .card-content p { color: #94a3b8; font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+
+        .edition-badge { display: inline-block; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; padding: 4px 10px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; border-radius: 4px; margin-bottom: 12px; }
+
+        /* --- Collector's Rarity Meter Styles --- */
+        .stock-tracker { margin-bottom: 20px; background: rgba(5,11,20,0.5); padding: 10px; border-radius: 6px; border: 1px solid rgba(192,192,192,0.1); }
+        .stock-text { font-size: 10px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .stock-text span { font-weight: 600; }
+        .stock-text .critical { color: #ef4444; } /* Red */
+        .stock-text .rare { color: #fbbf24; } /* Gold */
+        .progress-bar-bg { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 2px; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); width: 0; }
+        .fill-red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .fill-gold { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+        .btn { display: inline-block; padding: 10px 24px; background: transparent; color: #c0c0c0; border: 1px solid #c0c0c0; text-decoration: none; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: all 0.2s ease; border-radius: 4px; width: 100%; text-align: center; }
+        .btn:hover { background: #38bdf8; color: #050b14; border-color: #38bdf8; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: 0.25s ease; }
+        .modal.active { opacity: 1; visibility: visible; }
+        .modal-content { background: #0a1423; border: 1px solid #38bdf8; border-radius: 14px; max-width: 550px; width: 90%; padding: 30px; position: relative; box-shadow: 0 20px 45px rgba(56, 189, 248, 0.2); }
+        .close-modal { position: absolute; top: 18px; right: 22px; background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer; }
+        .close-modal:hover { color: #38bdf8; }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 24px; color: #38bdf8; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #94a3b8; margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 10px 15px; background: rgba(5, 11, 20, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); color: #fff; border-radius: 6px; font-size: 13px; }
+        .form-control:focus { border-color: #38bdf8; outline: none; }
+
+        footer { text-align: center; padding: 35px; color: #64748b; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 12px; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="particle-bg"><canvas id="constellation-canvas"></canvas></div>
+
+    <!-- Authenticity Certificate Modal -->
+    <div id="cert-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-cert-btn">&times;</button>
+            <h2 class="modal-title">Verify Collector Authenticity</h2>
+            <form onsubmit="event.preventDefault(); alert('Certificate Verified: Genuine Artisanal Masterpiece Registered.'); document.getElementById('cert-modal').classList.remove('active');">
+                <div class="form-group"><label>Collector Serial ID</label><input type="text" class="form-control" placeholder="e.g., AUR-TOY-2026-99" required></div>
+                <div class="form-group"><label>Registered Owner Name</label><input type="text" class="form-control" placeholder="Enter full name" required></div>
+                <button type="submit" class="btn" style="background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600; margin-top: 10px;">Authenticate Serial</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal-btn">&times;</button>
+            <div id="modal-img" style="height: 200px; background-size: cover; background-position: center; border-radius: 8px; margin-bottom: 15px;"></div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p id="modal-desc" style="color: #cbd5e1; font-size: 13px; line-height: 1.5; margin-bottom: 20px;"></p>
+            <a href="#" class="btn" style="background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600;" onclick="alert('Inquiry logged with the Master Toymaker.');">Request Private Acquisition</a>
+        </div>
+    </div>
+
+    <header>
+        <a href="index.html" class="logo">AURA PRESTIGE PLAY</a>
+        <div class="header-actions">
+            <button class="cert-btn" id="open-cert-btn">Verify Certificate</button>
+            <a href="index.html" class="back-btn">&larr; Hub</a>
+        </div>
+    </header>
+
+    <div class="runway-strip">
+        COLLECTORS VAULT: <span>LIVE SCARCITY TRACKER</span> &bull; <span>LIMITED EDITION MASTERPIECES</span>
+    </div>
+
+    <div class="hero">
+        <h1>Prestige Play & Collectibles</h1>
+        <p>Discover heirloom-grade artisanal toys, vintage scale models, and rare handcrafted collectibles designed for elite collectors.</p>
+    </div>
+
+    <div class="container">
+        <!-- Item 1 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Artisan Vault Edition</span>
+                <h3>Swiss Wooden Locomotive</h3>
+                <p>Meticulously hand-carved from Swiss Alpine walnut, featuring brass mechanism gears.</p>
+                
+                <!-- Stock Tracker (Critical) -->
+                <div class="stock-tracker">
+                    <div class="stock-text">Global Vault Availability: <span class="critical">Only 2 Left</span></div>
+                    <div class="progress-bar-bg"><div class="progress-fill fill-red" data-width="8%"></div></div>
+                </div>
+
+                <a href="#" class="btn view-details">View Masterpiece</a>
+            </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Museum Archive Piece</span>
+                <h3>Brass Clockwork Racer</h3>
+                <p>A fully functional 1930s style Grand Prix racing car model crafted from solid brass.</p>
+                
+                <!-- Stock Tracker (Rare) -->
+                <div class="stock-tracker">
+                    <div class="stock-text">Global Vault Availability: <span class="rare">12 / 100 Remaining</span></div>
+                    <div class="progress-bar-bg"><div class="progress-fill fill-gold" data-width="12%"></div></div>
+                </div>
+
+                <a href="#" class="btn view-details">View Masterpiece</a>
+            </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1533900298318-6b8da08a523e?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1533900298318-6b8da08a523e?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Exclusive Release</span>
+                <h3>Royal Porcelain Chess Set</h3>
+                <p>Hand-painted Limoges porcelain chess figures housed in a macassar ebony board.</p>
+                
+                <!-- Stock Tracker (Critical) -->
+                <div class="stock-tracker">
+                    <div class="stock-text">Global Vault Availability: <span class="critical">Only 1 Left</span></div>
+                    <div class="progress-bar-bg"><div class="progress-fill fill-red" data-width="2%"></div></div>
+                </div>
+
+                <a href="#" class="btn view-details">View Masterpiece</a>
+            </div>
+        </div>
+
+        <!-- Item 4 (New) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1572044162444-ad60f128bdea?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1572044162444-ad60f128bdea?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Astronomers Collection</span>
+                <h3>24k Gold Vintage Astrolabe</h3>
+                <p>A masterfully restored 18th-century nautical telescope plated in 24-karat gold with mahogany tripod.</p>
+                
+                <!-- Stock Tracker (Critical) -->
+                <div class="stock-tracker">
+                    <div class="stock-text">Global Vault Availability: <span class="critical">Only 3 Left</span></div>
+                    <div class="progress-bar-bg"><div class="progress-fill fill-red" data-width="10%"></div></div>
+                </div>
+
+                <a href="#" class="btn view-details">View Masterpiece</a>
+            </div>
+        </div>
+
+        <!-- Item 5 (New) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1517036662998-0c6e8e892c90?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1517036662998-0c6e8e892c90?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Heritage Series</span>
+                <h3>Kinetic Brass Music Box</h3>
+                <p>Exposed mechanical gear music box that plays a customized sonata, enclosed in crystal casing.</p>
+                
+                <!-- Stock Tracker (Rare) -->
+                <div class="stock-tracker">
+                    <div class="stock-text">Global Vault Availability: <span class="rare">18 / 50 Remaining</span></div>
+                    <div class="progress-bar-bg"><div class="progress-fill fill-gold" data-width="36%"></div></div>
+                </div>
+
+                <a href="#" class="btn view-details">View Masterpiece</a>
+            </div>
+        </div>
+
+        <!-- Item 6 (New) -->
+        <div class="card" data-img="https://images.unsplash.com/photo-1580214300302-39f50e93fa88?auto=format&fit=crop&w=800&q=80">
+            <div class="img-wrapper"><div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1580214300302-39f50e93fa88?auto=format&fit=crop&w=800&q=80');"></div></div>
+            <div class="card-content">
+                <span class="edition-badge">Imperial Artifact</span>
+                <h3>Crystal & Obsidian Celestial Globe</h3>
+                <p>A hand-blown crystal globe set into volcanic obsidian, detailing the stars with micro-diamonds.</p>
+                
+                <!-- Stock Tracker (Critical) -->
+                <div class="stock-tracker">
+                    <div class="stock-text">Global Vault Availability: <span class="critical">Last Piece Available</span></div>
+                    <div class="progress-bar-bg"><div class="progress-fill fill-red" data-width="1%"></div></div>
+                </div>
+
+                <a href="#" class="btn view-details">View Masterpiece</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 AURA Prestige Play Inc. All Rights Reserved.</footer>
+
+    <script>
+        // Progress Bar Animation Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-width');
+                });
+            }, 300); // Slight delay for dramatic effect
+        });
+
+        // Modal Logic
+        const certModal = document.getElementById('cert-modal');
+        document.getElementById('open-cert-btn').addEventListener('click', () => certModal.classList.add('active'));
+        document.getElementById('close-cert-btn').addEventListener('click', () => certModal.classList.remove('active'));
+
+        const previewModal = document.getElementById('preview-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalImg = document.getElementById('modal-img');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+
+        document.querySelectorAll('.view-details').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const card = btn.closest('.card');
+                modalImg.style.backgroundImage = `url('${card.getAttribute('data-img')}')`;
+                modalTitle.innerText = card.querySelector('h3').innerText;
+                modalDesc.innerText = card.querySelector('p').innerText + " Comes with official signed provenance certificate from the artisan workshop.";
+                previewModal.classList.add('active');
+            });
+        });
+
+        closeModalBtn.addEventListener('click', () => { previewModal.classList.remove('active'); });
+        previewModal.addEventListener('click', (e) => { if (e.target === previewModal) previewModal.classList.remove('active'); });
+        certModal.addEventListener('click', (e) => { if (e.target === certModal) certModal.classList.remove('active'); });
+
+        // Background Constellation Animation
+        const canvas = document.getElementById('constellation-canvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const mouse = { x: null, y: null, radius: 140 };
+        window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        const particles = Array.from({ length: 45 }, () => new Particle());
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.update(); p.draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = p.x - particles[j].x, dy = p.y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 110) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 * (1 - dist / 110)})`;
+                        ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                    }
+                }
+                if (mouse.x !== null && mouse.y !== null) {
+                    const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+                    const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mDist < mouse.radius) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.4 * (1 - mDist / mouse.radius)})`;
+                        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+                    }
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>

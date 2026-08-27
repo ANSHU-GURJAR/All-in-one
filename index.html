@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Elite Royal Showcase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #050b14;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        /* --- Fully Interactive Constellation Background --- */
+        #particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #050b14;
+        }
+        canvas {
+            display: block;
+        }
+
+        /* Luxury Loading Screen Preloader */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(2, 6, 23, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        .loader-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 38px;
+            letter-spacing: 8px;
+            color: #fff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .loader-spinner {
+            width: 45px;
+            height: 45px;
+            border: 2px solid rgba(56, 189, 248, 0.2);
+            border-top: 2px solid #38bdf8;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .hidden-preloader {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        header {
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(192, 192, 192, 0.1);
+            background: rgba(5, 11, 20, 0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            gap: 20px;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            letter-spacing: 4px;
+            color: #c0c0c0;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        header .search-container {
+            max-width: 350px;
+            width: 100%;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 9px 15px 9px 38px;
+            background: rgba(10, 20, 35, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #fff;
+            border-radius: 20px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .search-input:focus {
+            border-color: #38bdf8;
+            outline: none;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+        }
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .concierge-badge {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 6px 14px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #38bdf8;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        /* --- Live Market Ticker Strip --- */
+        .market-ticker {
+            background: rgba(2, 6, 23, 0.9);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 8px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: sticky;
+            top: 73px;
+            z-index: 99;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .ticker-track {
+            display: inline-block;
+            animation: tickerScroll 25s linear infinite;
+            padding-left: 100%;
+            will-change: transform;
+        }
+        .ticker-item {
+            display: inline-block;
+            margin-right: 40px;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+        .ticker-item span {
+            color: #38bdf8;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+        .ticker-item .positive {
+            color: #10b981;
+        }
+        @keyframes tickerScroll {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 70px 20px 40px 20px;
+            position: relative;
+            background: linear-gradient(rgba(5, 11, 20, 0.7), rgba(5, 11, 20, 0.85)), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            border-bottom: 1px solid rgba(192, 192, 192, 0.15);
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ffffff;
+            letter-spacing: 2px;
+        }
+        .hero p {
+            color: #cbd5e1;
+            font-size: 15px;
+            max-width: 600px;
+            margin: 0 auto 25px auto;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+        .hero-stats {
+            max-width: 850px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            border-top: 1px solid rgba(192, 192, 192, 0.2);
+            border-bottom: 1px solid rgba(192, 192, 192, 0.2);
+            padding: 18px 0;
+            background: rgba(5, 11, 20, 0.3);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 8px;
+        }
+        .stat-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #38bdf8;
+            margin-bottom: 4px;
+        }
+        .stat-item p {
+            color: #94a3b8;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .spotlight-banner {
+            max-width: 1250px;
+            margin: 35px auto 0 auto;
+            padding: 0 20px;
+        }
+        .spotlight-card {
+            background: linear-gradient(135deg, rgba(10, 20, 35, 0.8), rgba(2, 6, 23, 0.9));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 25px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.08);
+        }
+        .spotlight-info span {
+            color: #38bdf8;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .spotlight-info h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: #fff;
+            margin: 6px 0;
+        }
+        .spotlight-info p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .filter-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 35px 0 25px 0;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+        .filter-btn {
+            background: rgba(10, 20, 35, 0.8);
+            border: 1px solid rgba(192, 192, 192, 0.2);
+            color: #94a3b8;
+            padding: 9px 22px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: #38bdf8;
+            color: #050b14;
+            border-color: #38bdf8;
+            font-weight: 600;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 10px 20px 60px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        .card {
+            background: rgba(10, 20, 35, 0.6);
+            border: 1px solid rgba(192, 192, 192, 0.15);
+            border-radius: 14px;
+            overflow: hidden;
+            will-change: transform;
+            transform: translateZ(0);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+        .card.hide {
+            display: none;
+        }
+        .card:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 15px 35px rgba(56, 189, 248, 0.15);
+        }
+        .card-img {
+            height: 230px;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.4s ease;
+            will-change: transform;
+        }
+        .card:hover .card-img {
+            transform: scale(1.05);
+        }
+        .img-wrapper {
+            overflow: hidden;
+        }
+        .card-content {
+            padding: 25px;
+        }
+        .card-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+        .card-content p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            background: transparent;
+            color: #c0c0c0;
+            border: 1px solid #c0c0c0;
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            border-radius: 4px;
+        }
+        .btn:hover {
+            background: #38bdf8;
+            color: #050b14;
+            border-color: #38bdf8;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+        }
+
+        /* --- Accordion FAQ Section Styles --- */
+        .faq-section {
+            max-width: 900px;
+            margin: 10px auto 70px auto;
+            padding: 0 20px;
+        }
+        .faq-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .faq-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .faq-header p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+        .accordion-item {
+            background: rgba(10, 20, 35, 0.7);
+            border: 1px solid rgba(192, 192, 192, 0.15);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .accordion-item.active {
+            border-color: #38bdf8;
+        }
+        .accordion-question {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+        .accordion-question span {
+            color: #38bdf8;
+            font-size: 18px;
+            transition: transform 0.2s ease;
+        }
+        .accordion-item.active .accordion-question span {
+            transform: rotate(45deg);
+        }
+        .accordion-answer {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 22px;
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.5;
+            transition: max-height 0.25s ease, padding 0.25s ease;
+        }
+        .accordion-item.active .accordion-answer {
+            max-height: 130px;
+            padding: 0 22px 18px 22px;
+        }
+
+        /* Quick-Preview Modal Styles */
+        #preview-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        #preview-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: #0a1423;
+            border: 1px solid #38bdf8;
+            border-radius: 14px;
+            max-width: 600px;
+            width: 90%;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 20px 45px rgba(56, 189, 248, 0.2);
+        }
+        .close-modal {
+            position: absolute;
+            top: 18px;
+            right: 22px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .close-modal:hover {
+            color: #38bdf8;
+        }
+        .modal-img {
+            height: 240px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(192, 192, 192, 0.2);
+        }
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+        .modal-desc {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .floating-concierge {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #38bdf8;
+            color: #050b14;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+            font-size: 22px;
+            z-index: 1000;
+            transition: transform 0.2s ease;
+        }
+        .floating-concierge:hover {
+            transform: scale(1.1);
+        }
+        footer {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fully Interactive Constellation Background Canvas -->
+    <div id="particle-bg">
+        <canvas id="constellation-canvas"></canvas>
+    </div>
+
+    <div id="preloader">
+        <div class="loader-logo">AURA</div>
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Quick Preview Modal Popup -->
+    <div id="preview-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal-btn">&times;</button>
+            <div class="modal-img" id="modal-img"></div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p class="modal-desc" id="modal-desc"></p>
+            <div class="modal-actions">
+                <a href="#" id="modal-link" class="btn" style="background: #38bdf8; color: #050b14; border-color: #38bdf8; font-weight: 600;">Open Full Demo</a>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">Aura Royal</div>
+        
+        <div class="search-container">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="live-search" class="search-input" placeholder="Search showcases...">
+        </div>
+
+        <div class="header-right">
+            <div class="concierge-badge">
+                <div class="status-dot"></div> 24/7 VIP Concierge
+            </div>
+        </div>
+    </header>
+
+    <!-- Live Market Ticker Strip -->
+    <div class="market-ticker">
+        <div class="ticker-track">
+            <span class="ticker-item">LONDON TIME: <span id="time-london">--:--</span></span>
+            <span class="ticker-item">NEW YORK TIME: <span id="time-ny">--:--</span></span>
+            <span class="ticker-item">DUBAI TIME: <span id="time-dubai">--:--</span></span>
+            <span class="ticker-item">TOKYO TIME: <span id="time-tokyo">--:--</span></span>
+            <span class="ticker-item">GOLD (XAU/USD): <span>$2,415.80</span> <span class="positive">+0.64%</span></span>
+            <span class="ticker-item">BRENT CRUDE: <span>$84.20</span> <span class="positive">+0.32%</span></span>
+            <span class="ticker-item">S&P 500 LUXURY INDEX: <span>5,520.10</span> <span class="positive">+1.15%</span></span>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1>Exclusive Digital Portfolios</h1>
+        <p>Step into an elite realm of ultra-luxury vertical showcases, meticulously curated for architectural, culinary, and lifestyle excellence.</p>
+        
+        <div class="hero-stats">
+            <div class="stat-item">
+                <h3 class="counter" data-target="1.2">0</h3>
+                <p>Global Transactions ($B+)</p>
+            </div>
+            <div class="stat-item">
+                <h3 class="counter" data-target="15">0</h3>
+                <p>Elite Capitals</p>
+            </div>
+            <div class="stat-item">
+                <h3 class="counter" data-target="100">0</h3>
+                <p>Bespoke Privacy (%)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="spotlight-banner">
+        <div class="spotlight-card">
+            <div class="spotlight-info">
+                <span>Featured Spotlight</span>
+                <h2>The Glass Horizon Villa Acquisition</h2>
+                <p>Now open for private international bidding and virtual 3D immersive walk-throughs.</p>
+            </div>
+            <a href="property.html" class="btn">Explore Property</a>
+        </div>
+    </div>
+
+    <div class="filter-container">
+        <button class="filter-btn active" data-filter="all">All Showcases</button>
+        <button class="filter-btn" data-filter="property">Living & Spaces</button>
+        <button class="filter-btn" data-filter="restaurant">Culinary & Bar</button>
+        <button class="filter-btn" data-filter="gym">Fitness & Wellness</button>
+    </div>
+
+    <div class="container" id="card-container">
+        <!-- Gym / Fitness -->
+        <div class="card" data-category="gym" data-title="elite fitness club gym training" data-img="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80" data-link="gym.html">
+            <div class="img-wrapper">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80');"></div>
+            </div>
+            <div class="card-content">
+                <h3>Elite Fitness Club</h3>
+                <p>State-of-the-art private training centers, premium membership modules, and advanced biometric schedules.</p>
+                <a href="gym.html" class="btn">View Demo</a>
+            </div>
+        </div>
+
+        <!-- Restaurant -->
+        <div class="card" data-category="restaurant" data-title="fine dining bar restaurant michelin food" data-img="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80" data-link="restaurant.html">
+            <div class="img-wrapper">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80');"></div>
+            </div>
+            <div class="card-content">
+                <h3>Fine Dining & Bar</h3>
+                <p>An exquisite culinary experience showcase featuring Michelin-starred tasting menus and reservation portals.</p>
+                <a href="restaurant.html" class="btn">View Demo</a>
+            </div>
+        </div>
+
+        <!-- Property -->
+        <div class="card" data-category="property" data-title="luxury real estate property villa penthouse" data-img="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80" data-link="property.html">
+            <div class="img-wrapper">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80');"></div>
+            </div>
+            <div class="card-content">
+                <h3>Luxury Real Estate</h3>
+                <p>Discover ultra-modern cliffside villas, penthouses, and high-end properties with immersive layout tours.</p>
+                <a href="property.html" class="btn">View Demo</a>
+            </div>
+        </div>
+
+        <!-- Clothes / Fashion -->
+        <div class="card" data-category="property" data-title="designer couture fashion clothing wardrobe" data-img="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80" data-link="#">
+            <div class="img-wrapper">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80');"></div>
+            </div>
+            <div class="card-content">
+                <h3>Designer Couture</h3>
+                <p>High-end fashion boutique aesthetic featuring runway collections and luxurious wardrobe styling modules.</p>
+              <a href="fashion.html" class="btn">View Demo</a>
+            </div>
+        </div>
+
+        <!-- Toys / Kids Luxury -->
+        <div class="card" data-category="gym" data-title="prestige play toys collectibles" data-img="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80" data-link="#">
+            <div class="img-wrapper">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80');"></div>
+            </div>
+            <div class="card-content">
+                <h3>Prestige Play & Toys</h3>
+                <p>Handcrafted wooden playthings, classic collectibles, and premium artisanal toys for exclusive collectors.</p>
+                <a href="toys.html" class="btn">View Demo</a>
+            </div>
+        </div>
+
+        <!-- Tourist / Travel -->
+        <div class="card" data-category="restaurant" data-title="luxury tourism travel yacht resort" data-img="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" data-link="#">
+            <div class="img-wrapper">
+                <div class="card-img" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80');"></div>
+            </div>
+            <div class="card-content">
+                <h3>Luxury Tourism</h3>
+                <p>Curated private yacht charters, bespoke global destinations, and five-star resort getaways.</p>
+                <a href="travel.html" class="btn">View Demo</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="faq-header">
+            <h2>Private Client Inquiries</h2>
+            <p>Essential guidance on our bespoke acquisition & verification protocols.</p>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-question">How does Aura ensure absolute client privacy and data confidentiality? <span>+</span></div>
+            <div class="accordion-answer">All digital portfolios, bidding activities, and private consultations operate under end-to-end military-grade encryption with zero-disclosure protocols tailored for ultra-high-net-worth individuals.</div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-question">What is the procedure for requesting a custom luxury portfolio showcase? <span>+</span></div>
+            <div class="accordion-answer">Clients can initiate a bespoke request through our 24/7 VIP Concierge. Our senior architectural curators schedule a secure, encrypted consultation within 2 business hours.</div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-question">How does the VIP verification and private international bidding work? <span>+</span></div>
+            <div class="accordion-answer">Bidding access requires a verified private wealth credential or accredited institution sponsorship. Once approved, you gain discrete entry to live international asset auctions.</div>
+        </div>
+
+        <div class="accordion-item">
+            <div class="accordion-question">Are virtual 3D immersive walk-throughs available for all global listings? <span>+</span></div>
+            <div class="accordion-answer">Yes, every listed property, superyacht, and private establishment features hyper-realistic 8K VR spatial rendering accessible exclusively to registered members.</div>
+        </div>
+    </section>
+
+    <a href="https://wa.me/" target="_blank" class="floating-concierge" title="Chat with VIP Concierge">&#128172;</a>
+
+    <footer>
+        &copy; 2026 AURA Inc. All Rights Reserved. Designed for Supreme Excellence.
+    </footer>
+
+    <script>
+        // --- Optimized Accordion FAQ Logic ---
+        const accordionItems = document.querySelectorAll('.accordion-item');
+        accordionItems.forEach(item => {
+            const question = item.querySelector('.accordion-question');
+            question.addEventListener('click', () => {
+                playLuxuryChime(700, 'sine', 0.1);
+                accordionItems.forEach(otherItem => {
+                    if (otherItem !== item) otherItem.classList.remove('active');
+                });
+                item.classList.toggle('active');
+            });
+        });
+
+        // --- Live Global Time Update ---
+        function updateGlobalTimes() {
+            const now = new Date();
+            document.getElementById('time-london').innerText = now.toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('time-ny').innerText = now.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('time-dubai').innerText = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Dubai', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('time-tokyo').innerText = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateGlobalTimes, 1000);
+        updateGlobalTimes();
+
+        // --- Fully Interactive Constellation Canvas Script ---
+        const canvas = document.getElementById('constellation-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const mouse = { x: null, y: null, radius: 140 };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        class ConstellationParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = (Math.random() - 0.5) * 0.6;
+                this.speedY = (Math.random() - 0.5) * 0.6;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const particleCount = 60; // Balanced count for rich visual + high performance
+        const particlesArray = [];
+        for (let i = 0; i < particleCount; i++) {
+            particlesArray.push(new ConstellationParticle());
+        }
+
+        function handleConstellations() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+
+                // Connect particles to each other with lines
+                for (let j = i + 1; j < particlesArray.length; j++) {
+                    const dx = particlesArray[i].x - particlesArray[j].x;
+                    const dy = particlesArray[i].y - particlesArray[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 110) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.18 * (1 - distance / 110)})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                        ctx.stroke();
+                    }
+                }
+
+                // Connect particles to mouse cursor interactively
+                if (mouse.x !== null && mouse.y !== null) {
+                    const mdx = particlesArray[i].x - mouse.x;
+                    const mdy = particlesArray[i].y - mouse.y;
+                    const mDistance = Math.sqrt(mdx * mdx + mdy * mdy);
+
+                    if (mDistance < mouse.radius) {
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * (1 - mDistance / mouse.radius)})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(handleConstellations);
+        }
+        handleConstellations();
+
+        // --- Web Audio API Sound Generator ---
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+        document.addEventListener('click', initAudio, { once: true });
+        document.addEventListener('keydown', initAudio, { once: true });
+
+        function playLuxuryChime(freq = 800, type = 'sine', duration = 0.12) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.classList.add('hidden-preloader');
+            }, 500);
+        });
+
+        // Quick Preview Modal Logic
+        const modal = document.getElementById('preview-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalImg = document.getElementById('modal-img');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalLink = document.getElementById('modal-link');
+
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn')) return;
+                playLuxuryChime(587.33, 'triangle', 0.2);
+
+                const title = card.querySelector('h3').innerText;
+                const desc = card.querySelector('p').innerText;
+                const img = card.getAttribute('data-img');
+                const link = card.getAttribute('data-link');
+
+                modalImg.style.backgroundImage = `url('${img}')`;
+                modalTitle.innerText = title;
+                modalDesc.innerText = desc + " Explore the complete immersive experience, exclusive galleries, and advanced features designed specifically for high-net-worth clients.";
+                modalLink.setAttribute('href', link);
+
+                modal.classList.add('active');
+            });
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            playLuxuryChime(440, 'sine', 0.1);
+            modal.classList.remove('active');
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Filter and Search Logic
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.card');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                playLuxuryChime(659.25, 'sine', 0.12);
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                const filterValue = button.getAttribute('data-filter');
+                cards.forEach(card => {
+                    if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
+                        card.classList.remove('hide');
+                    } else {
+                        card.classList.add('hide');
+                    }
+                });
+            });
+        });
+
+        const searchInput = document.getElementById('live-search');
+        searchInput.addEventListener('input', (e) => {
+            playLuxuryChime(900, 'sine', 0.04);
+            const query = e.target.value.toLowerCase();
+            cards.forEach(card => {
+                const title = card.getAttribute('data-title');
+                if (title.includes(query)) {
+                    card.classList.remove('hide');
+                } else {
+                    card.classList.add('hide');
+                }
+            });
+        });
+
+        // Smooth Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            let count = 0;
+            const speed = target / 30;
+
+            const updateCount = () => {
+                count += speed;
+                if (count < target) {
+                    counter.innerText = count.toFixed(target % 1 !== 0 ? 1 : 0);
+                    setTimeout(updateCount, 25);
+                } else {
+                    counter.innerText = target + (target === 1.2 ? 'B+' : (target === 100 ? '%' : '+'));
+                }
+            };
+            updateCount();
+        });
+    </script>
+
+</body>
+</html>
